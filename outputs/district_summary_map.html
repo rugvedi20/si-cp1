@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>District Summary Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; }
+    #map { height: 100vh; width: 100%; }
+    .legend { background: white; padding: 8px; border-radius: 4px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const data = [{'district': 'Thane', 'lat': 18.539840302744718, 'lon': 76.33576727548835, 'suitability': 61.36107273093027, 'risk': 0.1423945692852639, 'count': 98, 'color': 'orange'}, {'district': 'Amravati', 'lat': 18.42627072929221, 'lon': 76.83591501098108, 'suitability': 62.513790104498355, 'risk': 0.1320675053288393, 'count': 96, 'color': 'orange'}, {'district': 'Pune', 'lat': 18.963735166840593, 'lon': 77.04904752544631, 'suitability': 60.60175298180205, 'risk': 0.2167397430203669, 'count': 93, 'color': 'orange'}, {'district': 'Satara', 'lat': 18.88916525285482, 'lon': 76.6355881135797, 'suitability': 61.51846268385705, 'risk': 0.15341438842084248, 'count': 93, 'color': 'orange'}, {'district': 'Latur', 'lat': 18.775178649732805, 'lon': 77.13258284808143, 'suitability': 63.28274817122705, 'risk': 0.13404064385319836, 'count': 91, 'color': 'orange'}, {'district': 'Ahmednagar', 'lat': 18.797228047082985, 'lon': 76.60144866318248, 'suitability': 62.15720294232611, 'risk': 0.12345462446887814, 'count': 91, 'color': 'orange'}, {'district': 'Solapur', 'lat': 18.56642527740115, 'lon': 76.47240510141579, 'suitability': 61.16461305254488, 'risk': 0.1510433479273819, 'count': 85, 'color': 'orange'}, {'district': 'Nashik', 'lat': 18.531232823068358, 'lon': 76.71361867249641, 'suitability': 61.233195557024374, 'risk': 0.17350142218699785, 'count': 84, 'color': 'orange'}, {'district': 'Raigad', 'lat': 18.452568703837116, 'lon': 76.86610320785486, 'suitability': 62.11493205307763, 'risk': 0.1412170406239862, 'count': 84, 'color': 'orange'}, {'district': 'Jalgaon', 'lat': 18.838507480710167, 'lon': 76.61270664523366, 'suitability': 62.056555810013165, 'risk': 0.15631945966895455, 'count': 81, 'color': 'orange'}, {'district': 'Aurangabad', 'lat': 18.7312421390936, 'lon': 76.8273459688719, 'suitability': 61.97633699273003, 'risk': 0.1433390017836783, 'count': 80, 'color': 'orange'}, {'district': 'Nanded', 'lat': 18.81695577642618, 'lon': 76.6984696914841, 'suitability': 61.91440922021917, 'risk': 0.11724354226119578, 'count': 76, 'color': 'orange'}, {'district': 'Kolhapur', 'lat': 18.76854390163994, 'lon': 77.03426417376569, 'suitability': 61.41278795067781, 'risk': 0.1595785253745845, 'count': 74, 'color': 'orange'}, {'district': 'Nagpur', 'lat': 18.957719957470623, 'lon': 76.67262711438775, 'suitability': 61.32788366457801, 'risk': 0.19832021456479842, 'count': 74, 'color': 'orange'}];
+    const map = L.map('map').setView([18.713559338841407, 76.74640221268845], 6);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    data.forEach(p => {
+      const radius = Math.max(8, Math.min(26, Math.sqrt(p.count) * 1.2));
+      const marker = L.circleMarker([p.lat, p.lon], {
+        radius: radius,
+        color: p.color,
+        fillColor: p.color,
+        fillOpacity: 0.55,
+        weight: 2
+      }).addTo(map);
+      marker.bindPopup(
+        `<b>${p.district}</b><br/>Avg suitability: ${p.suitability.toFixed(1)}<br/>Avg vulnerability: ${p.risk.toFixed(2)}<br/>Samples: ${p.count}`
+      );
+    });
+
+    const legend = L.control({position: 'bottomright'});
+    legend.onAdd = function() {
+      const div = L.DomUtil.create('div', 'legend');
+      div.innerHTML = '<b>District Risk</b><br/>Green: better zone<br/>Orange: moderate risk<br/>Red: high risk';
+      return div;
+    };
+    legend.addTo(map);
+  </script>
+</body>
+</html>

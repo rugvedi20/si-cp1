@@ -1,0 +1,11 @@
+{
+  "raw_file": "C:\\Users\\lenovo\\Desktop\\TY_AIDS\\SI\\CP\\data\\raw\\pune_medicinal_plants_dataset.csv",
+  "rows_before": 400,
+  "cols_before": 15,
+  "rows_after": 400,
+  "cols_after": 19,
+  "suitability_mean": 62.21854999999999,
+  "vulnerability_rate": 0.8775,
+  "saved_clean_dataset": "C:\\Users\\lenovo\\Desktop\\TY_AIDS\\SI\\CP\\data\\processed\\clean_dataset.csv",
+  "saved_model_dataset": "C:\\Users\\lenovo\\Desktop\\TY_AIDS\\SI\\CP\\data\\processed\\model_dataset.csv"
+}

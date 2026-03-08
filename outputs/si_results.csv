@@ -1,0 +1,5 @@
+test,statistic,p_value,interpretation
+t_test_rainfall_vs_1000,-13.292744011767354,1.2320872686461435e-33,Significant difference
+t_test_soil_ph_vs_7,-20.414607941342382,6.078329407846081e-64,Significant difference
+pearson_rainfall_temperature,-0.4075204350241515,1.953321409700591e-17,Significant correlation
+ci_suitability_mean_95pct,62.21854999999999,,"95% CI [60.81, 63.62]"

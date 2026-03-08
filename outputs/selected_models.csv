@@ -1,0 +1,3 @@
+target,best_model
+suitability_score,ridge
+vulnerability_flag,logistic_regression

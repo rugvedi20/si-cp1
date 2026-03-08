@@ -1,0 +1,3 @@
+scenario,mean_suitability,mean_vulnerability_prob,delta_suitability,delta_vulnerability_prob
+baseline,62.32997745558301,0.7386646649909556,0.0,0.0
+rainfall_minus_10pct_temp_plus_2C,59.175397090218844,0.8906048225670744,-3.1545803653641684,0.15194015757611878
