@@ -48,7 +48,7 @@ def main() -> None:
     OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 
     df = pd.read_csv(MODEL_DATA)
-    suitability_model = joblib.load(MODELS_DIR / "best_suitability_model.joblib")
+    suitability_model = joblib.load(MODELS_DIR / "sustainability_model.joblib")
     vulnerability_model = joblib.load(MODELS_DIR / "vulnerability_model.joblib")
 
     feature_cols = [
@@ -57,7 +57,6 @@ def main() -> None:
         "soil_ph",
         "organic_carbon_pct",
         "nitrogen_pct",
-        "clay_pct",
         "annual_rainfall_mm",
         "avg_temperature_C",
         "humidity_pct",

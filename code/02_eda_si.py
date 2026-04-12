@@ -14,12 +14,13 @@ from scipy import stats
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CLEAN_PATH = PROJECT_ROOT / "data" / "processed" / "clean_dataset.csv"
 OUTPUTS_DIR = PROJECT_ROOT / "outputs"
-FIG_DIR = OUTPUTS_DIR / "figures"
+PLOT_DIR = OUTPUTS_DIR / "plots"
+SUMMARY_DIR = OUTPUTS_DIR / "data_summaries"
 
 
 def main() -> None:
-    OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
-    FIG_DIR.mkdir(parents=True, exist_ok=True)
+    PLOT_DIR.mkdir(parents=True, exist_ok=True)
+    SUMMARY_DIR.mkdir(parents=True, exist_ok=True)
 
     df = pd.read_csv(CLEAN_PATH)
 
@@ -33,7 +34,7 @@ def main() -> None:
     plt.yticks(range(len(corr.index)), corr.index, fontsize=8)
     plt.title("Correlation Matrix")
     plt.tight_layout()
-    plt.savefig(FIG_DIR / "correlation_heatmap.png", dpi=200)
+    plt.savefig(PLOT_DIR / "correlation_heatmap.png", dpi=200)
     plt.close()
 
     # Distribution charts.
@@ -49,7 +50,7 @@ def main() -> None:
         plt.xlabel(col)
         plt.ylabel("Count")
         plt.tight_layout()
-        plt.savefig(FIG_DIR / f"{col}_distribution.png", dpi=200)
+        plt.savefig(PLOT_DIR / f"{col}_distribution.png", dpi=200)
         plt.close()
 
     # District-wise species richness.
@@ -67,7 +68,7 @@ def main() -> None:
     plt.xlabel("Unique Species")
     plt.ylabel("District")
     plt.tight_layout()
-    plt.savefig(FIG_DIR / "district_species_richness.png", dpi=200)
+    plt.savefig(PLOT_DIR / "district_species_richness.png", dpi=200)
     plt.close()
 
     # Statistical inference outputs.
@@ -112,13 +113,12 @@ def main() -> None:
         },
     ]
     si_df = pd.DataFrame(si_rows)
-    si_df.to_csv(OUTPUTS_DIR / "si_results.csv", index=False)
-
-    species_richness.to_csv(OUTPUTS_DIR / "district_species_richness.csv", index=False)
+    si_df.to_csv(SUMMARY_DIR / "si_results.csv", index=False)
+    species_richness.to_csv(SUMMARY_DIR / "district_species_richness.csv", index=False)
 
     print("EDA + SI complete.")
-    print(f"Saved SI results: {OUTPUTS_DIR / 'si_results.csv'}")
-    print(f"Saved figures in: {FIG_DIR}")
+    print(f"Saved results in: {SUMMARY_DIR}")
+    print(f"Saved figures in: {PLOT_DIR}")
 
 
 if __name__ == "__main__":
