@@ -48,7 +48,6 @@ def main() -> None:
         "soil_ph",
         "organic_carbon_pct",
         "nitrogen_pct",
-        "clay_pct",
         "annual_rainfall_mm",
         "avg_temperature_C",
         "humidity_pct",
@@ -63,7 +62,10 @@ def main() -> None:
         X, y_suit, y_vul, test_size=0.2, random_state=42, stratify=y_vul
     )
 
-    # Suitability models.
+    # =========================
+    # SUSTAINABILITY PREDICTION
+    # =========================
+
     lin_model = Pipeline([("scaler", StandardScaler()), ("model", LinearRegression())])
     ridge_model = Pipeline([("scaler", StandardScaler()), ("model", Ridge(alpha=1.0, random_state=42))])
 
@@ -82,14 +84,21 @@ def main() -> None:
     best_suitability_name = "ridge" if ridge_metrics["r2"] >= lin_metrics["r2"] else "linear"
     best_suitability_model = ridge_model if best_suitability_name == "ridge" else lin_model
 
-    # Vulnerability model.
+    joblib.dump(best_suitability_model, MODELS_DIR / "sustainability_model.joblib")
+
+    # =========================
+    # VULNERABILITY PREDICTION
+    # =========================
+
     log_model = Pipeline(
         [
             ("scaler", StandardScaler()),
             ("model", LogisticRegression(max_iter=2000, class_weight="balanced", random_state=42)),
         ]
     )
+
     log_model.fit(X_train, y_vul_train)
+
     vul_pred = log_model.predict(X_test)
     vul_prob = log_model.predict_proba(X_test)[:, 1]
 
@@ -100,18 +109,27 @@ def main() -> None:
         "f1": float(f1_score(y_vul_test, vul_pred, zero_division=0)),
         "roc_auc": float(roc_auc_score(y_vul_test, vul_prob)),
     }
+
     vul_cv_roc_auc = cross_val_score(log_model, X, y_vul, cv=5, scoring="roc_auc").mean()
+
+    joblib.dump(log_model, MODELS_DIR / "vulnerability_model.joblib")
+
+    # =========================
+    # OUTPUTS
+    # =========================
 
     metrics_rows = [
         {"model": "linear_regression", **lin_metrics, "cv_r2": float(lin_cv_r2)},
         {"model": "ridge_regression", **ridge_metrics, "cv_r2": float(ridge_cv_r2)},
         {"model": "logistic_regression", **vul_metrics, "cv_roc_auc": float(vul_cv_roc_auc)},
     ]
+
     pd.DataFrame(metrics_rows).to_csv(OUTPUTS_DIR / "model_metrics.csv", index=False)
 
     cm = confusion_matrix(y_vul_test, vul_pred)
-    cm_df = pd.DataFrame(cm, index=["actual_0", "actual_1"], columns=["pred_0", "pred_1"])
-    cm_df.to_csv(OUTPUTS_DIR / "vulnerability_confusion_matrix.csv")
+    pd.DataFrame(cm, index=["actual_0", "actual_1"], columns=["pred_0", "pred_1"]).to_csv(
+        OUTPUTS_DIR / "vulnerability_confusion_matrix.csv"
+    )
 
     test_predictions = X_test.copy()
     test_predictions["actual_suitability"] = y_suit_test.values
@@ -122,9 +140,6 @@ def main() -> None:
     test_predictions["pred_vulnerability_prob"] = vul_prob
     test_predictions.to_csv(OUTPUTS_DIR / "test_predictions.csv", index=False)
 
-    joblib.dump(best_suitability_model, MODELS_DIR / "best_suitability_model.joblib")
-    joblib.dump(log_model, MODELS_DIR / "vulnerability_model.joblib")
-
     model_info = pd.DataFrame(
         [
             {"target": "suitability_score", "best_model": best_suitability_name},
@@ -133,12 +148,19 @@ def main() -> None:
     )
     model_info.to_csv(OUTPUTS_DIR / "selected_models.csv", index=False)
 
-    print("Model training complete.")
-    print(f"Best suitability model: {best_suitability_name}")
-    print(f"Saved metrics: {OUTPUTS_DIR / 'model_metrics.csv'}")
-    print(f"Saved models in: {MODELS_DIR}")
+    print("Training complete.")
+    print(f"Sustainability model: {best_suitability_name}")
+    print(f"Models saved in: {MODELS_DIR}")
 
+    # Models Validation
+    print("\n===== Model Validation =====\n")
+    print("Suitability Models:")
+    print(f"Linear Regression -> R2: {lin_metrics['r2']:.4f}, RMSE: {lin_metrics['rmse']:.4f}, MAE: {lin_metrics['mae']:.4f}, CV R2: {lin_cv_r2:.4f}")
+    print(f"Ridge Regression  -> R2: {ridge_metrics['r2']:.4f}, RMSE: {ridge_metrics['rmse']:.4f}, MAE: {ridge_metrics['mae']:.4f}, CV R2: {ridge_cv_r2:.4f}")
+    print(f"\nBest Suitability Model: {best_suitability_name}")
+    print("\nVulnerability Model:")
+    print(f"Logistic Regression -> Accuracy: {vul_metrics['accuracy']:.4f}, Precision: {vul_metrics['precision']:.4f}, Recall: {vul_metrics['recall']:.4f}, F1: {vul_metrics['f1']:.4f}, ROC-AUC: {vul_metrics['roc_auc']:.4f}, CV ROC-AUC: {vul_cv_roc_auc:.4f}")
 
+    print("\n============================\n")
 if __name__ == "__main__":
     main()
-

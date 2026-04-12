@@ -1,0 +1,22 @@
+{
+    "rainfall_ttest": {
+        "t_statistic": 19.607130338872157,
+        "p_value": 1.8184964167253607e-74,
+        "significant_alpha_05": true
+    },
+    "soil_ph_ttest": {
+        "t_statistic": -7.812467968973442,
+        "p_value": 1.2184442881929027e-14,
+        "significant_alpha_05": true
+    },
+    "rainfall_temp_correlation": {
+        "correlation": 0.021715169377416896,
+        "p_value": 0.45232762058163234,
+        "significant_alpha_05": false
+    },
+    "soil_ph_95_ci": {
+        "mean": 6.825058333333334,
+        "lower_bound": 6.781125245799659,
+        "upper_bound": 6.868991420867008
+    }
+}

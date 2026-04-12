@@ -8,6 +8,7 @@ from pathlib import Path
 SCRIPTS = [
     "01_preprocess.py",
     "02_eda_si.py",
+    "hypothesis_testing.py",
     "03_train_models.py",
     "04_gis_map.py",
     "05_uncertainty_scenario.py",
