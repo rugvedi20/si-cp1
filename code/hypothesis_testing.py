@@ -7,7 +7,7 @@ from scipy import stats
 import json
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-RAW_DATA_PATH = PROJECT_ROOT / "data" / "raw" / "maharashtra_medicinal_plants_with_soil_climate.csv"
+DATA_PATH = PROJECT_ROOT / "data" / "processed" / "model_dataset.csv"
 OUTPUT_DIR = PROJECT_ROOT / "outputs" / "reports"
 
 def run_hypothesis_tests(df: pd.DataFrame) -> dict:
@@ -54,11 +54,11 @@ def run_hypothesis_tests(df: pd.DataFrame) -> dict:
     return results
 
 def main():
-    if not RAW_DATA_PATH.exists():
-        print(f"Error: Data file not found at {RAW_DATA_PATH}")
+    if not DATA_PATH.exists():
+        print(f"Error: Data file not found at {DATA_PATH}. Run 01_preprocess.py first.")
         return
 
-    df = pd.read_csv(RAW_DATA_PATH)
+    df = pd.read_csv(DATA_PATH)
     print("Running Hypothesis Tests...")
     
     test_results = run_hypothesis_tests(df)

@@ -19,11 +19,17 @@ def main():
         "nitrogen": "nitrogen_pct",
         "organic_carbon": "organic_carbon_pct",
         "rainfall_mm": "annual_rainfall_mm",
+        "rainfall": "annual_rainfall_mm",
         "temperature_c": "avg_temperature_C",
-        "humidity": "humidity_pct"
+        "temperature": "avg_temperature_C",
+        "humidity": "humidity_pct",
+        "altitude": "altitude_m",
     })
 
     df = df.drop_duplicates()
+
+    if "district" not in df.columns:
+        df["district"] = "Pune"
 
 
     for col in df.select_dtypes(include=np.number).columns:
@@ -40,10 +46,13 @@ def main():
     ]
 
     for col in numeric_cols:
+        if col not in df.columns:
+            df[col] = 0.0
         df[col] = pd.to_numeric(df[col], errors="coerce")
         df[col] = df[col].fillna(df[col].median())
 
     # create vulnerability flag
+    df["vulnerability_probability"] = pd.to_numeric(df["vulnerability_probability"], errors="coerce").fillna(0.0)
     df["vulnerability_flag"] = (df["vulnerability_probability"] >= 0.5).astype(int)
 
 
@@ -51,10 +60,13 @@ def main():
     df["species_encoded"] = LabelEncoder().fit_transform(df["species"])
 
     output_path = PROCESSED_DIR / "model_dataset.csv"
+    clean_path = PROCESSED_DIR / "clean_dataset.csv"
     df.to_csv(output_path, index=False)
+    df.to_csv(clean_path, index=False)
 
     print("Preprocessing complete.")
     print(f"Saved: {output_path}")
+    print(f"Saved: {clean_path}")
 
 
 if __name__ == "__main__":
